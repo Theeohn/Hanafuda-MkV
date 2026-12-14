@@ -231,7 +231,9 @@
     const c = [0, 0, 0, 0];
     let k;
     for (k = 0; k < 48; k++) if (own[k] === who + 1) c[group(TYPE[k])]++;
-    return 'Hikari ' + c[0] + ' Tane ' + c[1] + ' Tan ' + c[2] + ' Kasu ' + c[3];
+    return (
+      'Hikari ' + c[0] + ' Tane ' + c[1] + ' Tan ' + c[2] + ' Kasu ' + c[3]
+    );
   }
 
   // -------------------------------------------------------------------------
@@ -514,17 +516,13 @@
       .setFontAlign(-1, -1)
       .drawString('YOU ' + pts[0], 16, 251);
     if (koi[0]) G.drawString('KOI-KOI!', 86, 251);
-    G.setColor(2)
-      .setFontAlign(1, -1)
-      .drawString(counts(0), 384, 251);
+    G.setColor(2).setFontAlign(1, -1).drawString(counts(0), 384, 251);
     // On your turn the line also names the card under the cursor.
     if (phase === 'pick' && msg === YT) {
       if (fcur >= 0) line += ' ' + cardName(field[fcur]);
       else line += ' ' + (hp.length ? cardName(hp[cur]) : 'play a card');
     }
-    G.setColor(3)
-      .setFontAlign(0, -1)
-      .drawString(line, 200, 271);
+    G.setColor(3).setFontAlign(0, -1).drawString(line, 200, 271);
   }
 
   /** Redraws the whole table. */
@@ -661,9 +659,7 @@
         }
       }
     }
-    G.setColor(2)
-      .setFontAlign(0, -1)
-      .drawString('PRESS TO RETURN', 200, 266);
+    G.setColor(2).setFontAlign(0, -1).drawString('PRESS TO RETURN', 200, 266);
     show();
   }
 
@@ -1443,7 +1439,7 @@
   // -------------------------------------------------------------------------
   deal();
 
-  return {
+  app.scene = {
     knob1: onKnob1,
     knob2: onKnob2,
     remove: function () {
@@ -1454,4 +1450,4 @@
       next = null;
     },
   };
-});
+})(Pip.HF);

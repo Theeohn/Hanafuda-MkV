@@ -2,22 +2,22 @@
 //  Name: Hanafuda (Koi-Koi) - Pip-Boy 3000 Mk V
 //  File: TITLE.JS (scene)
 //  Description: Streams the full-screen TITLE.BIN backdrop straight into the
-//  screen buffer, then draws the menu on top: PLAY, match length, HOW TO PLAY.
+//  screen buffer, then draws the menu on top: PLAY, match length, HOW TO PLAY, EXIT.
 // =============================================================================
 
 (function (app) {
   const G = app.G;
   const fs = app.fs;
-  let sel = 0; // 0 PLAY, 1 MONTHS, 2 HOW TO PLAY
+  let sel = 0; // 0 PLAY, 1 MONTHS, 2 HOW TO PLAY, 3 EXIT
 
-  /** Draws the three menu rows over the backdrop. */
+  /** Draws the four menu rows over the backdrop. */
   function drawMenu() {
     let r, y;
-    G.setColor(0).fillRect(110, 146, 290, 250);
-    G.setColor(3).drawRect(110, 146, 290, 250);
-    for (r = 0; r < 3; r++) {
-      y = 164 + r * 32;
-      if (r === sel) G.setColor(3).fillRect(116, y - 13, 284, y + 13);
+    G.setColor(0).fillRect(110, 140, 290, 252);
+    G.setColor(3).drawRect(110, 140, 290, 252);
+    for (r = 0; r < 4; r++) {
+      y = 158 + r * 25;
+      if (r === sel) G.setColor(3).fillRect(116, y - 11, 284, y + 11);
       G.setColor(r === sel ? 0 : 3)
         .setFontMonofonto18()
         .setFontAlign(0, 0)
@@ -26,7 +26,9 @@
             ? 'PLAY'
             : r === 1
               ? '< ' + app.months + ' MONTHS >'
-              : 'HOW TO PLAY',
+              : r === 2
+                ? 'HOW TO PLAY'
+                : 'EXIT',
           200,
           y + 1,
         );
@@ -66,7 +68,7 @@
    */
   function onKnob1(dir) {
     if (dir) {
-      sel = (sel + dir + 3) % 3;
+      sel = (sel + dir + 4) % 4;
       app.snd('SCROLL');
     } else if (sel === 0) {
       app.snd('TAB');
@@ -75,9 +77,13 @@
     } else if (sel === 1) {
       stepMonths(1);
       app.snd('SELECT');
-    } else {
+    } else if (sel === 2) {
       app.snd('TAB');
       app.go(app.scenes.HELP);
+      return;
+    } else {
+      app.snd('TAB');
+      app.exit();
       return;
     }
     drawMenu();
@@ -117,9 +123,11 @@
     .drawString('LEFT: MOVE / SELECT   RIGHT: MONTHS', 200, 277);
   drawMenu();
 
-  return {
+  app.scene = {
     knob1: onKnob1,
     knob2: onKnob2,
-    remove: function () {},
+    remove: function () {
+      // Nothing to release: this scene holds no timers.
+    },
   };
-});
+})(Pip.HF);

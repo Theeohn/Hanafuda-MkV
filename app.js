@@ -34,6 +34,12 @@
     msb: true,
     buffer: E.toArrayBuffer(E.memoryArea(0x10000000 + 32768, 30000)),
   });
+  // Keep the Pip-Boy awake during a game; restored on exit.
+  const idleTimeout = settings.idleTimeout;
+  settings.idleTimeout = 0;
+  if (Pip.idleTimer) clearTimeout(Pip.idleTimer);
+  Pip.idleTimer = undefined;
+
   let scene; // Current scene
   let pending; // Next scene file queued
   let loadTimer; // Timer for the deferred scene switch
@@ -50,9 +56,24 @@
   let held = 0; // When the knob press being watched started
   let waitUp = false; // After a long press: wait for the knob to be let go
   let acted = 0; // When the last press was handled
+  let exitTimeout; // Pending return to INV > APPS
   let app;
 
   G.flip = () => Pip.blitImage(G, 40, 11);
+
+  /**
+   * Returns to INV > APPS, the way the official apps do. Runs a few ms after
+   * the press so the same press is not also handled by the apps menu.
+   */
+  function leave() {
+    exitTimeout = undefined;
+    if (Pip.remove) Pip.remove();
+    delete Pip.remove;
+    if (typeof submenuApps === 'function') {
+      showMainMenu();
+      submenuApps();
+    } else E.reboot();
+  }
 
   /** Closes CARDS.BIN if it is open. */
   function closeCards() {
@@ -60,11 +81,12 @@
     cards = undefined;
   }
 
-  app = {
+  app = Pip.HF = {
     G: G,
     fs: fs,
     scenes: { TITLE: 'TITLE.JS', GAME: 'GAME.JS', HELP: 'HELP.JS' },
     months: 6,
+    scene: undefined,
 
     go: function (file) {
       pending = file;
@@ -129,6 +151,11 @@
         .drawRect(x + 3, y + 3, x + w - 4, y + hh - 4);
     },
 
+    // Leaves the app (the title screen's EXIT item).
+    exit: function () {
+      if (!exitTimeout) exitTimeout = setTimeout(leave, 10);
+    },
+
     // Scenes ask for sounds by name: SCROLL is the knob click, the rest are
     // built-in samples.
     snd: function (n) {
@@ -137,7 +164,9 @@
         else Pip.knob1Click(kd);
       } else {
         Pip.audioStartVar(
-          Pip.audioBuiltin(n === 'TAB' ? 'OK' : n === 'SELECT' ? 'OK2' : 'COLUMN'),
+          Pip.audioBuiltin(
+            n === 'TAB' ? 'OK' : n === 'SELECT' ? 'OK2' : 'COLUMN',
+          ),
         );
       }
     },
@@ -177,7 +206,9 @@
       drawError(file);
       return;
     }
-    scene = eval(fs.readFileSync(DIR + file))(app);
+    app.scene = undefined;
+    eval(fs.readFileSync(DIR + file));
+    scene = app.scene;
   }
 
   /**
@@ -187,7 +218,6 @@
   function onKnob1(dir) {
     'ram';
     const t = getTime();
-    if (Pip.kickIdleTimer) Pip.kickIdleTimer();
     lastEv = t;
     if (!scene) return;
     if (dir) {
@@ -216,7 +246,6 @@
   function onKnob2(dir) {
     'ram';
     const t = getTime();
-    if (Pip.kickIdleTimer) Pip.kickIdleTimer();
     lastEv = t;
     if (!dir || !scene || t - lastK2 < 0.03) return;
     lastK2 = t;
@@ -270,6 +299,8 @@
     flipInterval = undefined;
     if (loadTimer) clearTimeout(loadTimer);
     loadTimer = undefined;
+    if (exitTimeout) clearTimeout(exitTimeout);
+    exitTimeout = undefined;
     pending = undefined;
     Pip.removeListener('knob1', onKnob1);
     Pip.removeListener('knob2', onKnob2);
@@ -278,12 +309,16 @@
     scene = undefined;
     closeCards();
     Pip.audioStop();
+    settings.idleTimeout = idleTimeout;
+    if (Pip.kickIdleTimer) Pip.kickIdleTimer();
+    delete Pip.HF;
     app.G = undefined;
     G = undefined;
     g.clear();
   }
   Pip.remove = unhook;
 
+  Pip.audioStop();
   g.clear();
   app.go(app.scenes.TITLE);
   Pip.on('knob1', onKnob1);

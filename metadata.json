@@ -9,16 +9,34 @@
     "assets/title.png",
     "assets/game.png"
   ],
+  "tags": "game,cards",
   "type": "app",
-  "tags": "game",
   "readme": "README.md",
   "storage": [
-    { "name": "USER/hanafuda.js", "url": "app.min.js" },
-    { "name": "USER/HANAFUDA/TITLE.JS", "url": "assets/TITLE.MIN.JS" },
-    { "name": "USER/HANAFUDA/GAME.JS", "url": "assets/GAME.MIN.JS" },
-    { "name": "USER/HANAFUDA/HELP.JS", "url": "assets/HELP.MIN.JS" },
-    { "name": "USER/HANAFUDA/CARDS.BIN", "url": "assets/CARDS.BIN" },
-    { "name": "USER/HANAFUDA/TITLE.BIN", "url": "assets/TITLE.BIN" }
+    {
+      "name": "USER/hanafuda.js",
+      "url": "app.min.js"
+    },
+    {
+      "name": "USER/HANAFUDA/TITLE.JS",
+      "url": "assets/TITLE.MIN.JS"
+    },
+    {
+      "name": "USER/HANAFUDA/GAME.JS",
+      "url": "assets/GAME.MIN.JS"
+    },
+    {
+      "name": "USER/HANAFUDA/HELP.JS",
+      "url": "assets/HELP.MIN.JS"
+    },
+    {
+      "name": "USER/HANAFUDA/CARDS.BIN",
+      "url": "assets/CARDS.BIN"
+    },
+    {
+      "name": "USER/HANAFUDA/TITLE.BIN",
+      "url": "assets/TITLE.BIN"
+    }
   ],
   "storageOptional": []
 }

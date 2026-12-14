@@ -152,9 +152,11 @@
 
   draw();
 
-  return {
+  app.scene = {
     knob1: onKnob,
     knob2: onKnob,
-    remove: function () {},
+    remove: function () {
+      // Nothing to release: this scene holds no timers.
+    },
   };
-});
+})(Pip.HF);
